@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<!-- ═══ PWA CORE ═══ -->
+<title>FAA DRONES — Simulador 3D</title>
+<meta name="description" content="Simulador de construção de drones 3D — Forças Armadas de Angola">
+<meta name="application-name" content="FAA Drones">
+<link rel="manifest" href="/manifest.json">
+
+<!-- ═══ THEME ═══ -->
+<meta name="theme-color" content="#8B0000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#8B0000" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark">
+<meta name="background-color" content="#0D0A08">
+
+<!-- ═══ APPLE / iOS ═══ -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FAA Drones">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png">
+
+<!-- ═══ WINDOWS / MICROSOFT ═══ -->
+<meta name="msapplication-TileImage" content="/icons/icon-144x144.png">
+<meta name="msapplication-TileColor" content="#8B0000">
+<meta name="msapplication-tap-highlight" content="no">
+<meta name="msapplication-starturl" content="/">
+<meta name="msapplication-navbutton-color" content="#8B0000">
+
+<!-- ═══ ANDROID / CHROME ═══ -->
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- ═══ FAVICON ═══ -->
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<link rel="shortcut icon" href="/favicon.ico">
+
+<!-- ═══ OPEN GRAPH ═══ -->
+<meta property="og:title" content="FAA DRONES — Simulador 3D">
+<meta property="og:description" content="Simulador de construção de drones 3D — Forças Armadas de Angola">
+<meta property="og:image" content="/icons/icon-512x512.png">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #8B0000;
+    --crimson-light: #C41E3A;
+    --crimson-dark: #4A0000;
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --gold-dim: #7A6030;
+    --steel: #3A4A5A;
+    --steel-light: #5A7A9A;
+    --iron: #2A2A2A;
+    --iron-dark: #1A1A1A;
+    --smoke: #E8E0D0;
+    --smoke-dark: #B0A890;
+    --bg: #0D0A08;
+    --bg2: #1A1510;
+    --bg3: #251E18;
+    --text: #E8E0D0;
+    --text-muted: #8A8070;
+    --border: rgba(201,168,76,0.25);
+    --border-bright: rgba(201,168,76,0.6);
+    --glow: rgba(139,0,0,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- TOPBAR ---- */
+  #topbar {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    height:56px;
+    background: linear-gradient(180deg, var(--iron-dark) 0%, rgba(13,10,8,0.95) 100%);
+    border-bottom: 1px solid var(--border-bright);
+    display:flex; align-items:center; padding: 0 16px; gap:12px;
+  }
+  #topbar .logo {
+    font-family: 'Cinzel', serif;
+    font-size: 20px; font-weight:900;
+    letter-spacing:4px;
+    color: var(--gold-light);
+    text-shadow: 0 0 20px rgba(201,168,76,0.5);
+    flex:1; text-align:center;
+  }
+  #topbar .logo span { color: var(--crimson-light); }
+  .btn-icon {
+    width:40px; height:40px; border-radius:6px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid var(--border);
+    color: var(--gold); font-size:20px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition: all 0.2s;
+  }
+  .btn-icon:hover { background: rgba(201,168,76,0.18); border-color: var(--border-bright); }
+
+  /* ---- SIDEBAR ---- */
+  #sidebar {
+    position: fixed; top:56px; left:0; bottom:0; z-index:90;
+    width:72px;
+    background: linear-gradient(180deg, var(--iron-dark) 0%, var(--bg2) 100%);
+    border-right: 1px solid var(--border);
+    display:flex; flex-direction:column; align-items:center;
+    padding: 12px 0; gap:8px;
+  }
+  .side-btn {
+    width:52px; height:52px; border-radius:8px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted); font-size:22px;
+    cursor:pointer; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:3px;
+    transition: all 0.2s; text-decoration:none;
+  }
+  .side-btn span { font-size:9px; font-family:'Rajdhani',sans-serif; letter-spacing:1px; text-transform:uppercase; }
+  .side-btn:hover, .side-btn.active {
+    background: rgba(201,168,76,0.1);
+    border-color: var(--border);
+    color: var(--gold);
+  }
+  .side-btn.active { border-color: var(--crimson-light); color: var(--gold-light); }
+
+  /* ---- MAIN AREA ---- */
+  #main {
+    margin-left:72px; margin-top:56px;
+    min-height: calc(100vh - 56px);
+    display:flex; gap:0;
+  }
+
+  /* ---- CANVAS AREA ---- */
+  #canvas-area {
+    flex:1; position:relative;
+    background:
+      radial-gradient(ellipse at center, rgba(139,0,0,0.08) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(201,168,76,0.04) 39px, rgba(201,168,76,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(201,168,76,0.04) 39px, rgba(201,168,76,0.04) 40px),
+      var(--bg);
+    min-height: 500px;
+  }
+
+  #canvas-3d {
+    width:100%; height:100%;
+    display:block;
+  }
+
+  /* ---- RIGHT PANEL ---- */
+  #right-panel {
+    width:300px;
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    display:flex; flex-direction:column;
+    overflow-y:auto;
+  }
+
+  .panel-section {
+    border-bottom: 1px solid var(--border);
+    padding:16px;
+  }
+  .panel-title {
+    font-family:'Orbitron',monospace;
+    font-size:10px; letter-spacing:3px;
+    color: var(--gold-dim);
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+
+  /* ---- STATS ---- */
+  .stats-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .stat-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius:6px; padding:8px 6px; text-align:center;
+  }
+  .stat-val {
+    font-family:'Orbitron',monospace;
+    font-size:13px; font-weight:700;
+    color: var(--gold-light);
+  }
+  .stat-val.ok { color: #4CAF50; }
+  .stat-val.warn { color: #FF9800; }
+  .stat-lbl {
+    font-size:9px; color:var(--text-muted);
+    letter-spacing:1px; text-transform:uppercase;
+    margin-top:3px;
+  }
+
+  /* ---- PARTS SELECTOR ---- */
+  .parts-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .part-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius:8px; padding:10px;
+    cursor:pointer; transition: all 0.2s;
+    text-align:center;
+  }
+  .part-card:hover { border-color: var(--gold-dim); background: rgba(201,168,76,0.06); }
+  .part-card.selected { border-color: var(--crimson-light); background: rgba(139,0,0,0.15); }
+  .part-card.equipped { border-color: #4CAF50; }
+  .part-icon { font-size:28px; margin-bottom:4px; }
+  .part-name { font-size:11px; font-weight:600; letter-spacing:1px; color: var(--text); }
+  .part-sub { font-size:9px; color: var(--text-muted); margin-top:2px; }
+
+  /* ---- BUILD SLOTS ---- */
+  .build-slots { display:flex; flex-direction:column; gap:6px; }
+  .slot {
+    display:flex; align-items:center; gap:10px;
+    background: var(--bg3);
+    border: 1px dashed rgba(201,168,76,0.2);
+    border-radius:6px; padding:8px 12px;
+    cursor:pointer; transition: all 0.2s;
+  }
+  .slot.filled { border-style:solid; border-color: rgba(76,175,80,0.4); }
+  .slot.filled .slot-name { color: #4CAF50; }
+  .slot-icon { font-size:20px; width:28px; text-align:center; }
+  .slot-info { flex:1; }
+  .slot-name { font-size:12px; font-weight:600; letter-spacing:1px; }
+  .slot-val { font-size:10px; color:var(--text-muted); }
+  .slot-remove {
+    font-size:16px; color: rgba(255,80,80,0.5);
+    cursor:pointer; padding:2px 4px;
+    transition: color 0.2s;
+  }
+  .slot-remove:hover { color: #FF5555; }
+
+  /* ---- BUTTONS ---- */
+  .btn-primary {
+    width:100%; padding:12px;
+    background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson) 50%, var(--crimson-dark) 100%);
+    border: 1px solid var(--crimson-light);
+    border-radius:8px; color: var(--gold-light);
+    font-family:'Cinzel',serif; font-size:13px; letter-spacing:2px;
+    cursor:pointer; transition: all 0.2s;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-light) 50%, var(--crimson) 100%); }
+  .btn-secondary {
+    width:100%; padding:10px;
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    border-radius:8px; color: var(--gold);
+    font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:600; letter-spacing:2px;
+    cursor:pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(201,168,76,0.1); }
+
+  /* ---- LIBRARY PANEL ---- */
+  #library-panel {
+    position:fixed; top:56px; left:72px; bottom:0;
+    width:280px; z-index:80;
+    background: var(--iron-dark);
+    border-right: 1px solid var(--border);
+    transform: translateX(-280px);
+    transition: transform 0.3s ease;
+    display:flex; flex-direction:column;
+    padding:16px;
+  }
+  #library-panel.open { transform: translateX(0); }
+  .lib-search {
+    display:flex; gap:8px; margin-bottom:16px;
+  }
+  .lib-search input {
+    flex:1; background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius:6px; padding:8px 12px;
+    color: var(--text); font-family:'Rajdhani',sans-serif; font-size:14px;
+    outline:none;
+  }
+  .lib-search input::placeholder { color: var(--text-muted); }
+  .lib-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; overflow-y:auto; }
+  .lib-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius:8px; padding:10px;
+    cursor:pointer; transition: all 0.2s; text-align:center;
+  }
+  .lib-item:hover { border-color: var(--gold-dim); }
+  .lib-thumb { font-size:36px; display:block; margin-bottom:6px; }
+  .lib-lbl { font-size:11px; letter-spacing:1px; color: var(--text-muted); }
+
+  /* ---- SIMULATION MODAL ---- */
+  #sim-modal {
+    position:fixed; inset:0; z-index:200;
+    background: rgba(0,0,0,0.85);
+    display:none; align-items:center; justify-content:center;
+  }
+  #sim-modal.open { display:flex; }
+  .sim-box {
+    background: var(--iron-dark);
+    border: 1px solid var(--border-bright);
+    border-radius:12px; padding:24px; width:520px; max-width:96vw;
+  }
+  .sim-title {
+    font-family:'Orbitron',monospace;
+    font-size:13px; letter-spacing:3px; color: var(--gold-light);
+    margin-bottom:20px; text-transform:uppercase;
+  }
+  .sim-tabs { display:flex; gap:4px; margin-bottom:20px; }
+  .sim-tab {
+    padding:8px 16px; border-radius:6px;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text-muted); font-size:12px; letter-spacing:1px;
+    cursor:pointer; transition: all 0.2s;
+  }
+  .sim-tab.active { background: var(--crimson-dark); border-color: var(--crimson-light); color: var(--gold-light); }
+  .sim-flow {
+    display:flex; align-items:center; gap:8px;
+    margin-bottom:16px; flex-wrap:wrap;
+  }
+  .sim-node {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius:6px; padding:8px 12px; font-size:11px;
+    text-align:center;
+  }
+  .sim-arrow { color: var(--gold-dim); font-size:18px; }
+  .sim-metrics { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px; }
+  .sim-metric {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius:6px; padding:10px; text-align:center;
+  }
+  .sim-metric .val {
+    font-family:'Orbitron',monospace; font-size:16px; font-weight:700;
+    color: var(--gold-light);
+  }
+  .sim-metric .lbl { font-size:10px; color: var(--text-muted); margin-top:4px; }
+  .progress-bar {
+    height:6px; background: var(--bg3);
+    border-radius:3px; margin: 4px 0 12px;
+    overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; border-radius:3px;
+    background: linear-gradient(90deg, var(--crimson) 0%, var(--crimson-light) 100%);
+    transition: width 0.5s ease;
+  }
+
+  /* ---- DRONE CANVAS ---- */
+  #drone-canvas {
+    width:100%; height:100%; display:block;
+  }
+
+  /* ---- DEDICATÓRIA ---- */
+  #dedicatoria {
+    position:fixed; bottom:0; left:72px; right:0;
+    padding:8px 16px;
+    background: linear-gradient(90deg, var(--iron-dark), var(--bg2));
+    border-top: 1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; gap:16px;
+    z-index:50;
+  }
+  .ded-badge {
+    display:flex; align-items:center; gap:10px;
+  }
+  .ded-emblem {
+    width:32px; height:32px;
+    background: linear-gradient(135deg, var(--crimson-dark), var(--crimson));
+    border: 1px solid var(--gold-dim);
+    border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+  }
+  .ded-text { font-size:11px; }
+  .ded-title {
+    font-family:'Cinzel',serif; font-size:10px;
+    color: var(--gold-dim); letter-spacing:2px;
+    text-transform:uppercase;
+  }
+  .ded-name {
+    font-family:'Cinzel',serif; font-size:12px; font-weight:700;
+    color: var(--gold-light);
+  }
+  .ded-id { font-size:10px; color: var(--text-muted); letter-spacing:1px; }
+
+  /* ---- NOTIFICATIONS ---- */
+  #notif {
+    position:fixed; top:68px; right:16px; z-index:300;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .notif-item {
+    background: var(--iron-dark);
+    border: 1px solid var(--border-bright);
+    border-radius:8px; padding:10px 16px;
+    font-size:13px; color: var(--text);
+    animation: slideIn 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+    max-width:280px;
+  }
+  .notif-item.success { border-color: rgba(76,175,80,0.6); }
+  .notif-item.warn { border-color: rgba(255,152,0,0.6); }
+  @keyframes slideIn { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+  @keyframes fadeOut { from { opacity:1; } to { opacity:0; pointer-events:none; } }
+
+  /* ---- DRONE VIEWER ---- */
+  #viewer-wrap {
+    position:absolute; inset:0; bottom:36px;
+  }
+
+  /* ---- HUD ---- */
+  .hud-badge {
+    position:absolute;
+    background: rgba(13,10,8,0.7);
+    border: 1px solid var(--border);
+    border-radius:6px; padding:6px 10px;
+    font-family:'Orbitron',monospace; font-size:10px;
+    color: var(--gold-dim); letter-spacing:2px;
+    pointer-events:none;
+  }
+  #hud-top { top:12px; left:12px; }
+  #hud-bottom { bottom:48px; left:12px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius:2px; }
+
+  /* Mobile responsiveness */
+  @media (max-width:768px) {
+    #right-panel { width:100%; position:fixed; bottom:36px; left:0; right:0; top:auto; max-height:45vh; z-index:60; }
+    #main { flex-direction:column; }
+    #canvas-area { height: calc(100vh - 56px - 36px - 200px); }
+  }
+
+  .separator { width:1px; height:28px; background: var(--border); margin: auto 0; }
+
+  /* ---- INSTALL BANNER ---- */
+  #install-banner {
+    position:fixed; bottom:36px; left:50%; transform:translateX(-50%);
+    background: linear-gradient(135deg, var(--crimson-dark), var(--iron-dark));
+    border: 1px solid var(--gold-dim);
+    border-radius:30px; padding:8px 20px;
+    display:flex; align-items:center; gap:10px; z-index:120;
+    cursor:pointer; transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(139,0,0,0.4);
+  }
+  #install-banner:hover { border-color: var(--gold); transform: translateX(-50%) scale(1.03); }
+  #install-banner .ib-text {
+    font-family:'Cinzel',serif; font-size:12px;
+    color: var(--gold-light); letter-spacing:2px;
+  }
+  #install-banner .ib-sub { font-size:10px; color: var(--text-muted); }
+  #install-banner.hidden { display:none; }
+
+  /* ---- TABS at bottom of right panel ---- */
+  .rtabs { display:flex; border-bottom:1px solid var(--border); }
+  .rtab {
+    flex:1; padding:10px; text-align:center;
+    font-size:10px; letter-spacing:2px; text-transform:uppercase;
+    color: var(--text-muted); cursor:pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .rtab.active { color: var(--gold-light); border-bottom-color: var(--crimson-light); }
+
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* Drone 3D */
+  #three-canvas { width:100%; height:100%; display:block; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <button class="btn-icon" onclick="toggleLibrary()" title="Biblioteca 3D">📦</button>
+  <div class="logo">FAA <span>DRONES</span></div>
+  <button class="btn-icon" onclick="openSim()" title="Simulação">⚡</button>
+  <button class="btn-icon" onclick="exportDrone()" title="Exportar">💾</button>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <button class="side-btn active" id="btn-build" onclick="setTab('build')">🔧<span>Build</span></button>
+  <button class="side-btn" id="btn-parts" onclick="setTab('parts')">⚙️<span>Peças</span></button>
+  <button class="side-btn" id="btn-sim" onclick="openSim()">⚡<span>Sim</span></button>
+  <button class="side-btn" id="btn-patent" onclick="showNotif('📋 Abrindo preparação de patente...','')">📋<span>Patent</span></button>
+  <div class="separator"></div>
+  <button class="side-btn" onclick="resetDrone()">🔄<span>Reset</span></button>
+</div>
+
+<!-- LIBRARY PANEL -->
+<div id="library-panel">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <span style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;color:var(--gold-dim);">BIBLIOTECA 3D</span>
+    <button class="btn-icon" style="width:28px;height:28px;font-size:14px;" onclick="toggleLibrary()">✕</button>
+  </div>
+  <div class="lib-search">
+    <input type="text" placeholder="Buscar drone..." id="lib-search-input" oninput="filterLib(this.value)">
+  </div>
+  <div class="lib-grid" id="lib-grid"></div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <!-- CANVAS 3D -->
+  <div id="canvas-area">
+    <div id="viewer-wrap">
+      <canvas id="three-canvas"></canvas>
+    </div>
+    <div class="hud-badge" id="hud-top">FAA DRONES — SIMULADOR 3D v2.0</div>
+    <div class="hud-badge" id="hud-bottom" id="hud-status">● MODO CONSTRUÇÃO</div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div id="right-panel">
+    <div class="rtabs">
+      <div class="rtab active" id="rtab-build" onclick="switchRTab('build')">CONSTRUÇÃO</div>
+      <div class="rtab" id="rtab-specs" onclick="switchRTab('specs')">SPECS</div>
+      <div class="rtab" id="rtab-support" onclick="switchRTab('support')">SUPORTE</div>
+    </div>
+
+    <!-- BUILD TAB -->
+    <div class="tab-content active" id="rtab-build-content">
+      <div class="panel-section">
+        <div class="panel-title">📊 Status do Drone</div>
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="stat-thrust">0</div><div class="stat-lbl">Thrust N</div></div>
+          <div class="stat-box"><div class="stat-val ok" id="stat-battery">0</div><div class="stat-lbl">Battery mAh</div></div>
+          <div class="stat-box"><div class="stat-val" id="stat-weight">0</div><div class="stat-lbl">Peso g</div></div>
+          <div class="stat-box"><div class="stat-val warn" id="stat-range">0</div><div class="stat-lbl">Alcance km</div></div>
+          <div class="stat-box"><div class="stat-val" id="stat-speed">0</div><div class="stat-lbl">Vel km/h</div></div>
+          <div class="stat-box"><div class="stat-val" id="stat-flight">0</div><div class="stat-lbl">Voo min</div></div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">🔩 Slots de Montagem</div>
+        <div class="build-slots" id="build-slots"></div>
+      </div>
+
+      <div class="panel-section">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-primary" onclick="openSim()">⚡ SIMULAR DRONE</button>
+          <button class="btn-secondary" onclick="exportDrone()">💾 EXPORTAR PROJETO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPECS TAB -->
+    <div class="tab-content" id="rtab-specs-content">
+      <div class="panel-section">
+        <div class="panel-title">⚙️ Especificações Técnicas</div>
+        <div id="specs-detail" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+
+    <!-- SUPPORT TAB -->
+    <div class="tab-content" id="rtab-support-content">
+      <div class="panel-section">
+        <div class="panel-title">🛠 Suporte Técnico</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.8;">
+          <p>Suporte técnico às suas tecnologias de drones militares e civis.</p>
+          <br>
+          <p style="color:var(--text);">📞 FAA Helpdesk: 24/7</p>
+          <p style="color:var(--text);">📧 drones@faa.gov.ao</p>
+          <br>
+          <p>Suporte para integração de sensores, motores e sistemas de navegação.</p>
+        </div>
+        <br>
+        <button class="btn-secondary" onclick="showNotif('📞 Conectando ao suporte técnico FAA...','')">Contactar Suporte</button>
+      </div>
+      <div class="panel-section">
+        <div class="panel-title">📋 Patent Prep</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.8;">
+          Ambiente drag-and-drop para preparação de documentação de patentes dos seus designs de drones.
+        </div>
+        <br>
+        <button class="btn-secondary" onclick="showNotif('📋 Gerando documentação de patente...','')">Gerar Documentação</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIMULATION MODAL -->
+<div id="sim-modal">
+  <div class="sim-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="sim-title">⚡ Simulação & Stress-Test</div>
+      <button class="btn-icon" style="width:28px;height:28px;font-size:14px;" onclick="closeSim()">✕</button>
+    </div>
+    <div class="sim-tabs">
+      <div class="sim-tab active" onclick="setSimTab('selected',this)">Selecionado</div>
+      <div class="sim-tab" onclick="setSimTab('components',this)">Componentes</div>
+      <div class="sim-tab" onclick="setSimTab('rendons',this)">Rendimento</div>
+    </div>
+    <div class="sim-flow">
+      <div class="sim-node">📷<br><span style="font-size:10px;color:var(--text-muted)">Camera sensor</span></div>
+      <div class="sim-arrow">→</div>
+      <div class="sim-node">⚙️<br><span style="font-size:10px;color:var(--text-muted)">Camera sensors</span></div>
+      <div class="sim-arrow">→</div>
+      <div class="sim-node">🏗️<br><span style="font-size:10px;color:var(--text-muted)">Chassis parts</span></div>
+    </div>
+    <div class="sim-metrics" id="sim-metrics">
+      <div class="sim-metric"><div class="val" id="sim-thrust">—</div><div class="lbl">Thrust</div></div>
+      <div class="sim-metric"><div class="val" id="sim-battery-sim">—</div><div class="lbl">Battery Life</div></div>
+      <div class="sim-metric"><div class="val" id="sim-liftoff">—</div><div class="lbl">Lift-off km</div></div>
+    </div>
+    <div style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:4px;">
+        <span>Stress Test — Simulando...</span>
+        <span id="sim-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="sim-progress" style="width:0%"></div></div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:16px;min-height:80px;">
+      <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;color:var(--gold-dim);margin-bottom:8px;">VISUALIZAÇÃO DO DRONE</div>
+      <canvas id="sim-canvas" width="420" height="120" style="width:100%;border-radius:4px;background:var(--bg);"></canvas>
+    </div>
+    <button class="btn-primary" onclick="runSimulation()">▶ EXECUTAR SIMULAÇÃO COMPLETA</button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notif"></div>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner" class="hidden" onclick="installPWA()">
+  <span style="font-size:20px;">📲</span>
+  <div>
+    <div class="ib-text">INSTALAR PWA</div>
+    <div class="ib-sub">Totalmente instalável</div>
+  </div>
+</div>
+
+<!-- DEDICATÓRIA -->
+<div id="dedicatoria">
+  <div class="ded-badge">
+    <div class="ded-emblem">🎖️</div>
+    <div class="ded-text">
+      <div class="ded-title">Dedicatória Especial</div>
+      <div class="ded-name">Roberto De Almeida Mateca Cala</div>
+      <div class="ded-id">Soldado 101050392 — Com profunda gratidão e respeito</div>
+    </div>
+  </div>
+</div>
+
+<!-- THREE.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// ======================================
+// STATE
+// ======================================
+const PARTS = {
+  frame: [
+    { id:'f1', name:'Quadro X450', icon:'🏗️', weight:180, price:45, desc:'Fibra de carbono leve', color:0x4A4A4A },
+    { id:'f2', name:'Quadro H500', icon:'🔲', weight:240, price:65, desc:'Alumínio reforçado', color:0x5A6A7A },
+    { id:'f3', name:'Quadro Race', icon:'🚀', weight:95, price:120, desc:'Ultra-leve racing', color:0x8B0000 },
+  ],
+  motors: [
+    { id:'m1', name:'Motor 2205', icon:'⚙️', thrust:800, weight:28, desc:'2300KV brushless', color:0xC9A84C },
+    { id:'m2', name:'Motor 2306', icon:'🌀', thrust:1200, weight:32, desc:'2400KV racing', color:0x3A7ABF },
+    { id:'m3', name:'Motor 4114', icon:'💪', thrust:2200, weight:115, desc:'340KV heavy lift', color:0x2D8A4E },
+  ],
+  battery: [
+    { id:'b1', name:'LiPo 4S 1500', icon:'🔋', capacity:1500, weight:180, desc:'4S 14.8V 80C', color:0x4CAF50 },
+    { id:'b2', name:'LiPo 6S 3000', icon:'⚡', capacity:3000, weight:380, desc:'6S 22.2V 50C', color:0xFF9800 },
+    { id:'b3', name:'Li-Ion 4S 3500', icon:'🔌', capacity:3500, weight:260, desc:'4S endurance', color:0x2196F3 },
+  ],
+  sensors: [
+    { id:'s1', name:'GPS M8N', icon:'📡', weight:16, desc:'Precisão 2.5m CEP', color:0x9C27B0 },
+    { id:'s2', name:'Camera FPV', icon:'📷', weight:35, desc:'1080p 60fps FOV160', color:0xE91E63 },
+    { id:'s3', name:'Lidar TF02', icon:'🔬', weight:48, desc:'Radar de obstáculos', color:0x00BCD4 },
+  ],
+  controller: [
+    { id:'c1', name:'FC F4', icon:'🖥️', weight:8, desc:'Flight controller F4', color:0x607D8B },
+    { id:'c2', name:'FC H7', icon:'💻', weight:12, desc:'FC H7 + OSD', color:0x795548 },
+  ]
+};
+
+const SLOTS_DEF = [
+  { key:'frame', label:'Quadro / Frame', icon:'🏗️' },
+  { key:'motors', label:'Motores (x4)', icon:'⚙️' },
+  { key:'battery', label:'Bateria', icon:'🔋' },
+  { key:'sensors', label:'Sensores', icon:'📡' },
+  { key:'controller', label:'Controlador', icon:'🖥️' },
+];
+
+const DRONE_LIBRARY = [
+  { name:'Phantom X', icon:'🚁', type:'Foto/Vídeo' },
+  { name:'Racing FPV', icon:'🏎️', type:'Racing' },
+  { name:'Anti-Gravity', icon:'🛸', type:'Experimental' },
+  { name:'Heavy Lift', icon:'💪', type:'Carga' },
+  { name:'Military Scout', icon:'🎯', type:'Militar' },
+  { name:'Simple Quad', icon:'🔲', type:'Iniciante' },
+];
+
+let equipped = {};
+let simRunning = false;
+let deferredPrompt = null;
+let scene, camera, renderer, droneMesh, frameGroup;
+
+// ======================================
+// INIT
+// ======================================
+window.addEventListener('load', () => {
+  initThree();
+  renderSlots();
+  renderLibrary();
+  updateStats();
+  renderSpecs();
+
+  // Install banner
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-banner').classList.remove('hidden');
+  });
+
+  showNotif('🤖 FAA Drones carregado! Monte o seu drone.','success');
+});
+
+// ======================================
+// THREE.JS 3D VIEWER
+// ======================================
+function initThree() {
+  const canvas = document.getElementById('three-canvas');
+  const wrap = document.getElementById('viewer-wrap');
+
+  scene = new THREE.Scene();
+  scene.background = null;
+
+  const W = wrap.clientWidth || 600;
+  const H = wrap.clientHeight || 400;
+
+  camera = new THREE.PerspectiveCamera(50, W/H, 0.1, 1000);
+  camera.position.set(0, 3, 7);
+  camera.lookAt(0, 0, 0);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true;
+  renderer.setClearColor(0x000000, 0);
+
+  // Lights
+  const ambL = new THREE.AmbientLight(0x442222, 0.8);
+  scene.add(ambL);
+  const dirL = new THREE.DirectionalLight(0xC9A84C, 1.5);
+  dirL.position.set(5, 8, 5);
+  dirL.castShadow = true;
+  scene.add(dirL);
+  const pointL = new THREE.PointLight(0x8B0000, 2, 20);
+  pointL.position.set(-3, 3, -3);
+  scene.add(pointL);
+
+  // Grid
+  const grid = new THREE.GridHelper(20, 20, 0x3A2010, 0x1A1008);
+  grid.position.y = -1;
+  scene.add(grid);
+
+  // Build default drone
+  frameGroup = new THREE.Group();
+  scene.add(frameGroup);
+  buildDroneVisual();
+
+  // Mouse orbit
+  let isDragging = false, prevX=0, prevY=0;
+  canvas.addEventListener('mousedown', e => { isDragging=true; prevX=e.clientX; prevY=e.clientY; });
+  window.addEventListener('mousemove', e => {
+    if(!isDragging) return;
+    const dx = e.clientX - prevX, dy = e.clientY - prevY;
+    frameGroup.rotation.y += dx * 0.01;
+    frameGroup.rotation.x += dy * 0.005;
+    prevX=e.clientX; prevY=e.clientY;
+  });
+  window.addEventListener('mouseup', () => isDragging=false);
+
+  // Touch
+  let lastTouch = null;
+  canvas.addEventListener('touchstart', e => { lastTouch = e.touches[0]; });
+  canvas.addEventListener('touchmove', e => {
+    if(!lastTouch) return;
+    const t = e.touches[0];
+    frameGroup.rotation.y += (t.clientX - lastTouch.clientX) * 0.01;
+    lastTouch = t;
+    e.preventDefault();
+  }, {passive:false});
+
+  // Zoom
+  canvas.addEventListener('wheel', e => {
+    camera.position.z = Math.max(3, Math.min(15, camera.position.z + e.deltaY * 0.01));
+  });
+
+  // Resize
+  window.addEventListener('resize', () => {
+    const W2 = wrap.clientWidth;
+    const H2 = wrap.clientHeight;
+    camera.aspect = W2/H2;
+    camera.updateProjectionMatrix();
+    renderer.setSize(W2, H2);
+  });
+
+  animate();
+}
+
+function buildDroneVisual() {
+  while(frameGroup.children.length) frameGroup.remove(frameGroup.children[0]);
+
+  const hasFr = equipped.frame;
+  const hasM = equipped.motors;
+  const hasB = equipped.battery;
+  const hasSen = equipped.sensors;
+
+  // Frame color
+  const frameColor = hasFr ? PARTS.frame.find(p=>p.id===hasFr)?.color ?? 0x4A4A4A : 0x333333;
+  const motorColor = hasM ? PARTS.motors.find(p=>p.id===hasM)?.color ?? 0xC9A84C : 0x555555;
+  const battColor  = hasB ? PARTS.battery.find(p=>p.id===hasB)?.color ?? 0x4CAF50 : 0x444444;
+  const sensColor  = hasSen ? PARTS.sensors.find(p=>p.id===hasSen)?.color ?? 0x9C27B0 : 0x444444;
+
+  const mat = c => new THREE.MeshPhongMaterial({ color:c, shininess:100 });
+
+  // Central body
+  const bodyGeo = new THREE.BoxGeometry(1.2, 0.3, 1.2);
+  const body = new THREE.Mesh(bodyGeo, mat(frameColor));
+  body.castShadow = true;
+  frameGroup.add(body);
+
+  // Top plate
+  const topGeo = new THREE.BoxGeometry(1, 0.08, 1);
+  const top = new THREE.Mesh(topGeo, mat(0x1A1A1A));
+  top.position.y = 0.19;
+  frameGroup.add(top);
+
+  // Arms
+  const armPositions = [[1.6,0,0],[-1.6,0,0],[0,0,1.6],[0,0,-1.6]];
+  armPositions.forEach(([x,y,z]) => {
+    const armGeo = new THREE.CylinderGeometry(0.05, 0.05, x!==0 ? 1.8 : 1.8, 8);
+    const arm = new THREE.Mesh(armGeo, mat(frameColor));
+    arm.rotation.z = x!==0 ? Math.PI/2 : 0;
+    arm.rotation.x = z!==0 ? Math.PI/2 : 0;
+    arm.position.set(x*0.5, 0, z*0.5);
+    arm.castShadow = true;
+    frameGroup.add(arm);
+
+    // Motor housing
+    const motorGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.25, 16);
+    const motor = new THREE.Mesh(motorGeo, mat(motorColor));
+    motor.position.set(x*0.9, 0.1, z*0.9);
+    motor.castShadow = true;
+    frameGroup.add(motor);
+
+    // Propeller
+    if(hasM) {
+      for(let i=0; i<2; i++) {
+        const propGeo = new THREE.BoxGeometry(0.7, 0.03, 0.12);
+        const propMat = new THREE.MeshPhongMaterial({ color:0xCCCCCC, transparent:true, opacity:0.85 });
+        const prop = new THREE.Mesh(propGeo, propMat);
+        prop.rotation.y = (i * Math.PI/2);
+        prop.position.set(x*0.9, 0.25, z*0.9);
+        frameGroup.add(prop);
+      }
+    }
+  });
+
+  // Battery pack
+  if(hasB) {
+    const battGeo = new THREE.BoxGeometry(0.8, 0.18, 0.45);
+    const batt = new THREE.Mesh(battGeo, mat(battColor));
+    batt.position.set(0, -0.24, 0);
+    batt.castShadow = true;
+    frameGroup.add(batt);
+  }
+
+  // Sensor / Camera
+  if(hasSen) {
+    const senGeo = new THREE.SphereGeometry(0.12, 8, 8);
+    const sen = new THREE.Mesh(senGeo, mat(sensColor));
+    sen.position.set(0, 0.26, 0.5);
+    frameGroup.add(sen);
+    // Lens
+    const lensGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.1, 8);
+    const lens = new THREE.Mesh(lensGeo, new THREE.MeshPhongMaterial({color:0x111111}));
+    lens.rotation.x = Math.PI/2;
+    lens.position.set(0, 0.26, 0.62);
+    frameGroup.add(lens);
+  }
+
+  // Landing gear
+  const lgMat = mat(0x2A2A2A);
+  [[-0.5,0.5],[0.5,0.5],[-0.5,-0.5],[0.5,-0.5]].forEach(([x,z]) => {
+    const lgGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8);
+    const lg = new THREE.Mesh(lgGeo, lgMat);
+    lg.position.set(x, -0.4, z);
+    frameGroup.add(lg);
+    const footGeo = new THREE.BoxGeometry(0.3, 0.03, 0.06);
+    const foot = new THREE.Mesh(footGeo, lgMat);
+    foot.position.set(x, -0.65, z);
+    frameGroup.add(foot);
+  });
+
+  // Glow effect (FAA logo placeholder)
+  const ringGeo = new THREE.TorusGeometry(0.3, 0.02, 8, 32);
+  const ringMat = new THREE.MeshPhongMaterial({ color:0xC9A84C, emissive:0x7A6030, emissiveIntensity:0.5 });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.position.y = 0.2;
+  frameGroup.add(ring);
+
+  frameGroup.position.y = 0;
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if(frameGroup) {
+    frameGroup.rotation.y += 0.003;
+  }
+  renderer.render(scene, camera);
+}
+
+// ======================================
+// UI LOGIC
+// ======================================
+function renderSlots() {
+  const el = document.getElementById('build-slots');
+  el.innerHTML = '';
+  SLOTS_DEF.forEach(slot => {
+    const eq = equipped[slot.key];
+    const part = eq ? Object.values(PARTS).flat().find(p=>p.id===eq) : null;
+    const div = document.createElement('div');
+    div.className = 'slot' + (part ? ' filled' : '');
+    div.innerHTML = `
+      <div class="slot-icon">${slot.icon}</div>
+      <div class="slot-info">
+        <div class="slot-name">${part ? part.name : slot.label}</div>
+        <div class="slot-val">${part ? part.desc : 'Nenhum equipado'}</div>
+      </div>
+      ${part ? `<div class="slot-remove" onclick="unequip('${slot.key}',event)">✕</div>` : `<div class="slot-remove" style="color:var(--gold-dim);" onclick="openPartsFor('${slot.key}')">+</div>`}
+    `;
+    div.onclick = () => openPartsFor(slot.key);
+    el.appendChild(div);
+  });
+}
+
+function openPartsFor(key) {
+  setTab('parts');
+  renderParts(key);
+}
+
+let currentPartsKey = 'frame';
+function renderParts(key) {
+  currentPartsKey = key || currentPartsKey;
+  const partsList = PARTS[currentPartsKey] || [];
+  // Show parts in a panel (we reuse right panel)
+  const content = document.getElementById('rtab-build-content');
+
+  // We show a parts selector overlay on top
+  let overlay = document.getElementById('parts-overlay');
+  if(!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'parts-overlay';
+    overlay.style.cssText = 'position:absolute;inset:0;background:var(--bg2);z-index:10;padding:16px;overflow-y:auto;';
+    document.getElementById('right-panel').appendChild(overlay);
+  }
+  overlay.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+      <button class="btn-icon" style="width:28px;height:28px;font-size:14px;" onclick="closeParts()">←</button>
+      <span style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;color:var(--gold-dim);">${currentPartsKey.toUpperCase()}</span>
+    </div>
+    <div class="parts-grid">
+      ${partsList.map(p=>`
+        <div class="part-card ${equipped[currentPartsKey]===p.id?'selected':''}" onclick="equipPart('${currentPartsKey}','${p.id}')">
+          <div class="part-icon">${p.icon}</div>
+          <div class="part-name">${p.name}</div>
+          <div class="part-sub">${p.desc}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  overlay.style.display='block';
+}
+
+function closeParts() {
+  const overlay = document.getElementById('parts-overlay');
+  if(overlay) overlay.style.display='none';
+  switchRTab('build');
+}
+
+function equipPart(key, id) {
+  equipped[key] = id;
+  const part = Object.values(PARTS).flat().find(p=>p.id===id);
+  showNotif(`✅ ${part.name} equipado!`, 'success');
+  renderSlots();
+  updateStats();
+  buildDroneVisual();
+  renderSpecs();
+  closeParts();
+}
+
+function unequip(key, e) {
+  e.stopPropagation();
+  delete equipped[key];
+  renderSlots();
+  updateStats();
+  buildDroneVisual();
+  renderSpecs();
+  showNotif('🔧 Peça removida.', '');
+}
+
+function updateStats() {
+  const frame = equipped.frame ? PARTS.frame.find(p=>p.id===equipped.frame) : null;
+  const motor = equipped.motors ? PARTS.motors.find(p=>p.id===equipped.motors) : null;
+  const batt  = equipped.battery ? PARTS.battery.find(p=>p.id===equipped.battery) : null;
+  const sensor= equipped.sensors ? PARTS.sensors.find(p=>p.id===equipped.sensors) : null;
+  const ctrl  = equipped.controller ? PARTS.controller.find(p=>p.id===equipped.controller) : null;
+
+  const thrust   = (motor?.thrust || 0) * 4;
+  const weight   = (frame?.weight||0) + (motor?.weight||0)*4 + (batt?.weight||0) + (sensor?.weight||0) + (ctrl?.weight||0);
+  const battery  = batt?.capacity || 0;
+  const range    = battery > 0 ? Math.round(battery / 800 * 5 * 10) / 10 : 0;
+  const speed    = motor ? Math.round(motor.thrust / 30) : 0;
+  const flight   = (battery && weight) ? Math.round((battery / weight) * 15) : 0;
+
+  setText('stat-thrust', thrust || 0);
+  setText('stat-battery', battery || 0);
+  setText('stat-weight', weight || 0);
+  setText('stat-range', range || 0);
+  setText('stat-speed', speed || 0);
+  setText('stat-flight', flight || 0);
+
+  // Update sim metrics
+  document.getElementById('sim-thrust').textContent = thrust ? thrust+'N' : '—';
+  document.getElementById('sim-battery-sim').textContent = battery ? (battery/1000).toFixed(1)+'Ah' : '—';
+  document.getElementById('sim-liftoff').textContent = range ? range+'km' : '—';
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if(el) el.textContent = val;
+}
+
+function renderSpecs() {
+  const el = document.getElementById('specs-detail');
+  if(!el) return;
+  el.innerHTML = SLOTS_DEF.map(slot => {
+    const eq = equipped[slot.key];
+    const part = eq ? Object.values(PARTS).flat().find(p=>p.id===eq) : null;
+    return `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;">
+        <span style="font-size:20px;">${slot.icon}</span>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text);">${part ? part.name : '—'}</div>
+          <div style="font-size:10px;color:var(--text-muted);">${slot.label}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ======================================
+// SIMULATION
+// ======================================
+function openSim() {
+  document.getElementById('sim-modal').classList.add('open');
+  updateStats();
+  drawSimCanvas();
+}
+function closeSim() {
+  document.getElementById('sim-modal').classList.remove('open');
+  simRunning = false;
+}
+
+function runSimulation() {
+  if(simRunning) return;
+  const slots = Object.keys(equipped).length;
+  if(slots === 0) { showNotif('⚠️ Monte o drone antes de simular!', 'warn'); return; }
+
+  simRunning = true;
+  let pct = 0;
+  const bar = document.getElementById('sim-progress');
+  const pctEl = document.getElementById('sim-pct');
+  const iv = setInterval(() => {
+    pct += Math.random() * 8 + 2;
+    if(pct >= 100) { pct = 100; clearInterval(iv); simRunning=false; showNotif('✅ Simulação concluída! Drone aprovado.', 'success'); }
+    bar.style.width = pct + '%';
+    pctEl.textContent = Math.round(pct) + '%';
+  }, 120);
+}
+
+function drawSimCanvas() {
+  const c = document.getElementById('sim-canvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,420,120);
+
+  // Dark bg
+  ctx.fillStyle = '#0D0A08';
+  ctx.fillRect(0,0,420,120);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(201,168,76,0.08)';
+  ctx.lineWidth = 0.5;
+  for(let i=0;i<420;i+=20) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,120); ctx.stroke(); }
+  for(let i=0;i<120;i+=20) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(420,i); ctx.stroke(); }
+
+  // Draw mini drone top-down
+  const cx=210, cy=60, r=30;
+  const mColor = equipped.motors ? '#C9A84C' : '#555';
+  const fColor = equipped.frame ? '#8B8B8B' : '#444';
+
+  // Arms
+  ctx.strokeStyle = fColor; ctx.lineWidth = 4;
+  [[1,0],[0,1],[-1,0],[0,-1]].forEach(([dx,dy])=>{
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+dx*r,cy+dy*r); ctx.stroke();
+  });
+
+  // Motors
+  ctx.fillStyle = mColor;
+  [[1,0],[0,1],[-1,0],[0,-1]].forEach(([dx,dy])=>{
+    ctx.beginPath(); ctx.arc(cx+dx*r,cy+dy*r,7,0,Math.PI*2); ctx.fill();
+  });
+
+  // Body
+  const hBatt = equipped.battery ? '#4CAF50' : '#444';
+  ctx.fillStyle = fColor;
+  ctx.beginPath(); ctx.roundRect(cx-12,cy-12,24,24,4); ctx.fill();
+  ctx.fillStyle = hBatt;
+  ctx.beginPath(); ctx.roundRect(cx-6,cy-4,12,8,2); ctx.fill();
+
+  // FAA text
+  ctx.fillStyle = 'rgba(201,168,76,0.7)';
+  ctx.font = 'bold 8px Orbitron, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('FAA', cx, cy+3);
+
+  // Status circle
+  const allEquipped = Object.keys(equipped).length >= 3;
+  ctx.strokeStyle = allEquipped ? '#4CAF50' : '#FF9800';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, r+14, 0, Math.PI*2); ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.font = '9px Rajdhani, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Peças: ${Object.keys(equipped).length}/5`, 10, 15);
+  ctx.textAlign = 'right';
+  ctx.fillText(`Status: ${allEquipped ? 'PRONTO' : 'INCOMPLETO'}`, 410, 15);
+}
+
+function setSimTab(tab, el) {
+  document.querySelectorAll('.sim-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ======================================
+// LIBRARY
+// ======================================
+function renderLibrary(filter='') {
+  const grid = document.getElementById('lib-grid');
+  const items = DRONE_LIBRARY.filter(d => d.name.toLowerCase().includes(filter.toLowerCase()));
+  grid.innerHTML = items.map(d=>`
+    <div class="lib-item" onclick="loadPreset('${d.name}')">
+      <span class="lib-thumb">${d.icon}</span>
+      <div style="font-size:12px;font-weight:600;color:var(--text);">${d.name}</div>
+      <div class="lib-lbl">${d.type}</div>
+    </div>
+  `).join('');
+}
+
+function filterLib(val) { renderLibrary(val); }
+
+function loadPreset(name) {
+  const presets = {
+    'Phantom X': { frame:'f2', motors:'m2', battery:'b3', sensors:'s2', controller:'c2' },
+    'Racing FPV': { frame:'f3', motors:'m2', battery:'b1', sensors:'s2', controller:'c1' },
+    'Anti-Gravity': { frame:'f1', motors:'m1', battery:'b2', sensors:'s3', controller:'c2' },
+    'Heavy Lift': { frame:'f2', motors:'m3', battery:'b2', sensors:'s1', controller:'c2' },
+    'Military Scout': { frame:'f3', motors:'m2', battery:'b3', sensors:'s3', controller:'c2' },
+    'Simple Quad': { frame:'f1', motors:'m1', battery:'b1', sensors:'s1', controller:'c1' },
+  };
+  if(presets[name]) {
+    equipped = {...presets[name]};
+    renderSlots(); updateStats(); buildDroneVisual(); renderSpecs();
+    showNotif(`📦 Preset "${name}" carregado!`, 'success');
+    toggleLibrary();
+  }
+}
+
+function toggleLibrary() {
+  document.getElementById('library-panel').classList.toggle('open');
+}
+
+// ======================================
+// TABS
+// ======================================
+function setTab(tab) {
+  document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-'+tab)?.classList.add('active');
+  if(tab === 'parts') renderParts(currentPartsKey);
+}
+
+function switchRTab(tab) {
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('rtab-'+tab)?.classList.add('active');
+  document.getElementById('rtab-'+tab+'-content')?.classList.add('active');
+}
+
+// ======================================
+// UTILS
+// ======================================
+function resetDrone() {
+  equipped = {};
+  renderSlots(); updateStats(); buildDroneVisual(); renderSpecs();
+  showNotif('🔄 Drone resetado.', '');
+}
+
+function exportDrone() {
+  if(Object.keys(equipped).length === 0) { showNotif('⚠️ Monte um drone primeiro!', 'warn'); return; }
+  const data = {
+    name: 'FAA Drone Build',
+    date: new Date().toISOString(),
+    creator: 'Soldado 101050392 - Roberto De Almeida Mateca Cala',
+    equipped,
+    stats: {
+      thrust: document.getElementById('stat-thrust').textContent,
+      battery: document.getElementById('stat-battery').textContent,
+      weight: document.getElementById('stat-weight').textContent,
+    }
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='faa-drone-build.json'; a.click();
+  showNotif('💾 Projeto exportado!', 'success');
+}
+
+function showNotif(msg, type) {
+  const container = document.getElementById('notif');
+  const el = document.createElement('div');
+  el.className = 'notif-item ' + type;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function installPWA() {
+  if(deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r => {
+      if(r.outcome === 'accepted') {
+        document.getElementById('install-banner').classList.add('hidden');
+        showNotif('📲 FAA Drones instalado!', 'success');
+      }
+      deferredPrompt = null;
+    });
+  } else {
+    showNotif('📲 Instale via menu do navegador → "Adicionar à tela inicial"', '');
+  }
+}
+
+// Service Worker
+if('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => {
+    console.log('SW registered');
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
